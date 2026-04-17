@@ -1,0 +1,7 @@
+# Python Cache
+__pycache__/
+
+# Project Specific Data & DB
+feedback.db
+SMSSpamCollection
+data/

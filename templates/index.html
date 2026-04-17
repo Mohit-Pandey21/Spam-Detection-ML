@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spamshield | AI Threat Detection</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --border-color: #e2e8f0;
+            --input-bg: #f8fafc;
+
+            --success-bg: #dcfce7;
+            --success-color: #166534;
+            --success-border: #bbf7d0;
+
+            --danger-bg: #fee2e2;
+            --danger-color: #991b1b;
+            --danger-border: #fecaca;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+            /* Soft drop shadow */
+            width: 100%;
+            max-width: 520px;
+            padding: 48px 40px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.12);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-main);
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            background-color: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.5;
+            color: var(--text-main);
+            resize: none;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+        }
+
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+        }
+
+        button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-container {
+            margin-top: 24px;
+            min-height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .badge {
+            display: none;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+            animation: scaleIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes scaleIn {
+            0% {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .badge.spam {
+            background-color: var(--danger-bg);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-border);
+        }
+
+        .badge.ham {
+            background-color: var(--success-bg);
+            color: var(--success-color);
+            border: 1px solid var(--success-border);
+        }
+
+        .loading {
+            display: none;
+            color: var(--text-muted);
+            font-size: 15px;
+            font-weight: 500;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Meter System */
+        .meter-container {
+            display: none;
+            width: 100%;
+            margin-top: 24px;
+            animation: slideIn 0.4s ease-out;
+            padding: 16px;
+            background: var(--input-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        .meter-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+
+        .meter-track {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--success-color);
+            border-radius: 9999px;
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.5s ease;
+        }
+
+        /* Explainable AI Word Highlighter */
+        .trigger-words-box {
+            display: none;
+            margin-top: 20px;
+            font-size: 14px;
+            text-align: left;
+            background: rgba(239, 68, 68, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--danger-border);
+            color: var(--danger-color);
+            animation: slideIn 0.4s ease-out;
+        }
+
+        /* Database Reporting Link */
+        .feedback-box {
+            display: none;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .feedback-box a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .feedback-box a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="header">
+            <h1>Spamshield Guardian</h1>
+            <p>Paste any message below to instantly analyze it against our machine learning database.</p>
+        </div>
+
+        <div class="input-group">
+            <textarea id="messageInput" placeholder="Enter SMS or email text here..." spellcheck="false"></textarea>
+        </div>
+
+        <button id="checkBtn" onclick="checkSpam()">Scan Message</button>
+
+        <div class="result-container">
+            <span class="loading" id="loadingIndicator">Checking...</span>
+            <div id="resultBadge" class="badge"></div>
+        </div>
+
+        <!-- Probability Meter UI -->
+        <div class="meter-container" id="meterContainer">
+            <div class="meter-header">
+                <span>AI Confidence (Spam Probability)</span>
+                <span id="probText">0%</span>
+            </div>
+            <div class="meter-track">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+        </div>
+
+        <!-- NEW: Explainable AI Breakdown UI -->
+        <div id="triggerWordsContainer" class="trigger-words-box">
+            <strong>🚨 Threat Breakdown:</strong> Identified the following manipulative keywords dragging down the
+            score:<br>
+            <span id="triggerWordsList" style="font-weight:700; margin-top: 6px; display:inline-block;"></span>
+        </div>
+
+        <!-- NEW: Live Feedback DB Connection -->
+        <div id="feedbackContainer" class="feedback-box">
+            <a href="#" id="feedbackLink">Wait, this prediction is wrong (Report False Positive)</a>
+        </div>
+    </div>
+
+    <!-- Machine Learning Control Script -->
+    <script>
+        // Global State storing the last interaction so we can report bugs to DB
+        let currentMessage = "";
+        let currentPrediction = "";
+
+        async function checkSpam() {
+            const input = document.getElementById('messageInput').value;
+            const resultBadge = document.getElementById('resultBadge');
+            const loading = document.getElementById('loadingIndicator');
+            const btn = document.getElementById('checkBtn');
+
+            if (!input.trim()) return;
+            currentMessage = input;
+
+            // Reset Sub-systems
+            resultBadge.style.display = 'none';
+            document.getElementById('meterContainer').style.display = 'none';
+            document.getElementById('meterFill').style.width = '0%';
+            document.getElementById('triggerWordsContainer').style.display = 'none';
+            document.getElementById('feedbackContainer').style.display = 'none';
+
+            loading.style.display = 'block';
+            btn.disabled = true;
+            btn.innerText = 'Analyzing neural pathways...';
+
+            try {
+                // Launch Web Request to Python Backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: input })
+                });
+
+                const data = await response.json();
+
+                // End loading sequence
+                loading.style.display = 'none';
+                resultBadge.style.display = 'block';
+
+                // Track state for the feedback database loop
+                currentPrediction = data.prediction;
+
+                if (data.prediction === 'Spam') {
+                    resultBadge.textContent = '🚨 Threat Detected: SPAM';
+                    resultBadge.className = 'badge spam';
+                    document.getElementById('feedbackLink').innerText = "Not Spam? Report False Positive";
+
+                    // [Explainable AI Integration]
+                    // If backend perfectly successfully extracted root trigger words, gracefully display them
+                    if (data.trigger_words && data.trigger_words.length > 0) {
+                        document.getElementById('triggerWordsContainer').style.display = 'block';
+                        document.getElementById('triggerWordsList').textContent = data.trigger_words.join(" • ");
+                    }
+                } else if (data.prediction === 'Not Spam') {
+                    resultBadge.textContent = '✅ Safe: NOT SPAM';
+                    resultBadge.className = 'badge ham';
+                    document.getElementById('feedbackLink').innerText = "Actually Spam? Report False Negative";
+                }
+
+                // Power Up the Probability Meter
+                const meterContainer = document.getElementById('meterContainer');
+                const meterFill = document.getElementById('meterFill');
+                const probText = document.getElementById('probText');
+
+                meterContainer.style.display = 'block';
+                const prob = data.spam_probability;
+                probText.textContent = prob + '%';
+
+                setTimeout(() => {
+                    meterFill.style.width = prob + '%';
+                    if (prob < 40) {
+                        meterFill.style.backgroundColor = 'var(--success-color)';
+                    } else if (prob < 75) {
+                        meterFill.style.backgroundColor = '#f59e0b';
+                    } else {
+                        meterFill.style.backgroundColor = 'var(--danger-color)';
+                    }
+
+                    // Display Feedback System link once fully processed
+                    document.getElementById('feedbackContainer').style.display = 'block';
+                }, 50);
+
+            } catch (error) {
+                loading.style.display = 'none';
+                alert('Connection Error. Please ensure the Python Flask server is running.');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Scan Message';
+            }
+        }
+
+        // Database Injection Protocol
+        document.getElementById('feedbackLink').addEventListener('click', async function (e) {
+            e.preventDefault(); // Stop typical link jump
+            const correctLabel = currentPrediction === 'Spam' ? 'Not Spam' : 'Spam';
+
+            // Revert original UI slightly to show reporting action
+            this.innerText = "...Reporting to ML Database...";
+            this.style.pointerEvents = 'none';
+
+            try {
+                const res = await fetch('/report_feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: currentMessage,
+                        predicted_label: currentPrediction,
+                        correct_label: correctLabel
+                    })
+                });
+
+                if (res.ok) {
+                    this.innerText = "✓ Synced to ML Database. Thank you!";
+                    this.style.color = "var(--success-color)";
+                } else {
+                    this.innerText = "⚠ Database connection failed.";
+                }
+            } catch (err) {
+                this.innerText = "⚠ Could not reach server.";
+            }
+        });
+    </script>
+</body>
+
+</html>
